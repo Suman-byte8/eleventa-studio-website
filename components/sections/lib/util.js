@@ -8,8 +8,9 @@ export const smooth = (a, b, v) => {
 };
 export const eo = (t) => 1 - Math.pow(1 - t, 3);
 
-/* 3D palette (bone and graphite shifted for the lights) */
-export const C = { orange: 0xff5a1f, bone: 0xe8e3d9, graphite: 0x5e5e63, black: 0x0c0c0d, lilac: 0xb8a6ff, lime: 0xd4ff3a };
+/* 3D palette: the Eleventa Studio colours (CLAUDE.md). Cream and white are shaded a touch
+   so they don't blow out under the lights; everything else is the exact brand value. */
+export const C = { burgundy: 0x80011f, cream: 0xeae6d8, white: 0xf2f2f2, ink: 0x111111, coral: 0xff8484 };
 
 /* shared viewport size, refreshed on resize by the boot */
 export const view = { VW: 0, VH: 0 };

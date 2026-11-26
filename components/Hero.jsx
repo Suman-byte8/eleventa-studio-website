@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 
 const VIDEO_SRC =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260819_212700_3bb9329b-5c50-4257-a09b-ca85cf3654a3.mp4";
@@ -53,7 +54,7 @@ export default function Hero() {
             mounted ? "delay-[400ms]" : "delay-0"
           }`}
         >
-          A carefully curated<br className="hidden sm:block" /> collection beyond compare
+          Let Us Elevate<br className="hidden sm:block" /> What You Create
         </h1>
 
         <p
@@ -61,16 +62,17 @@ export default function Hero() {
             mounted ? "delay-[600ms]" : "delay-0"
           }`}
         >
-          Reserve your place in our private gallery.
+          Branding, content, PR and tech under one roof, for businesses all over India.
         </p>
 
         <div className={`${enter} ${mounted ? "delay-[800ms]" : "delay-0"}`}>
-          <a
-            href="#"
-            className="inline-block px-8 py-3.5 bg-white text-black text-sm md:text-base font-medium rounded-full hover:bg-white/90 transition-colors"
+          {/* Booking method is still TODO (CLAUDE.md §7): goes to the contact section for now */}
+          <Link
+            href="/#contact"
+            className="inline-block px-8 py-3.5 bg-burgundy text-cream text-sm md:text-base font-medium rounded-full hover:bg-coral hover:text-ink transition-colors"
           >
-            Join the waitlist
-          </a>
+            Book a Call
+          </Link>
         </div>
       </div>
     </section>

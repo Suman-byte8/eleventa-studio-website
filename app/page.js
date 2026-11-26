@@ -1,14 +1,14 @@
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
-import Blockhaus from "@/components/blockhaus/Blockhaus";
-import "@/components/blockhaus/blockhaus.css";
+import HomeSections from "@/components/sections/HomeSections";
+import "@/components/sections/sections.css";
 
 export default function Home() {
   return (
-    <div className="bg-black">
+    <div className="bg-ink">
       <Navbar />
       <Hero />
-      <Blockhaus />
+      <HomeSections />
     </div>
   );
 }

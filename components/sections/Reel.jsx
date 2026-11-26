@@ -16,7 +16,7 @@ export default function Reel() {
             loop
             playsInline
             preload="metadata"
-            poster="https://www.vividsites.app/media/flagship/blockhaus/reel-poster.jpg"
+            aria-label="Eleventa Studio showreel (placeholder)"
           />
         </div>
         <div className="words w" id="ww">
@@ -34,8 +34,8 @@ export default function Reel() {
         <i className="tmark" data-m="2" />
         <i className="tmark" data-m="3" />
         <div className="meta mono" id="rmeta">
-          <span>Reel ’26: 00:26</span>
-          <span>Six worlds, half a minute</span>
+          <span>Eleventa Studio showreel</span>
+          <span>Branding · Content · PR · Tech</span>
         </div>
       </div>
     </section>

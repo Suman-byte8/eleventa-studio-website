@@ -1,15 +1,13 @@
 import { $, $$, disposer, lerp } from "./util";
 
-export const WORK_BASE = "https://www.vividsites.app/media/flagship/blockhaus/work/";
+/* PLACEHOLDERS — no real projects yet (CLAUDE.md: never invent clients or case studies).
+   Replace each entry with a real project: name, client, service, year and imagery.
+   `mark` is the service's short category label (Social, Design, PR, Web, Web App). */
 export const WORK = [
-  ["Mosswick", "Brand world · WebGL · Physics", "2026", "p1"],
-  ["Shoal Atlas", "Data story · Real-time 3D · Sound", "2026", "p2"],
-  ["Kilnfest ’26", "Festival identity · Motion · Web", "2025", "p3"],
-  ["Owlhour FM", "App launch · Interactive 3D", "2025", "p4"],
-  ["Pip & Stride", "Product launch · Exploded 3D", "2025", "p5"],
-  ["Foldfare", "Fintech · Illustration · Web", "2024", "p6"],
-  ["Coin-Op Nocturne", "Game launch · Interactive", "2024", "p7"],
-  ["Saltlight", "Fragrance · CGI film", "2024", "p8"],
+  { name: "Project Name", client: "Client TBD", service: "Social Media Management", mark: "Social", tone: "t-burgundy" },
+  { name: "Project Name", client: "Client TBD", service: "Graphic Design", mark: "Design", tone: "t-ink" },
+  { name: "Project Name", client: "Client TBD", service: "Website Design & Development", mark: "Web", tone: "t-coral" },
+  { name: "Project Name", client: "Client TBD", service: "PR", mark: "PR", tone: "t-white" },
 ];
 
 /* Grid / Index toggle and the cursor-following peek. Kept imperative on purpose:
@@ -36,12 +34,14 @@ export function initWork({ root }) {
   document.fonts?.ready.then(place);
   d.on(window, "resize", place);
 
-  // index peek
-  const peek = $("#peek", root), pimg = $("img", peek);
+  // index peek: shows the hovered project's placeholder tile
+  const peek = $("#peek", root), tile = $(".ph", peek), mark = $(".mk", peek);
   let px = 0, py = 0, tx = 0, ty = 0, on = false;
   $$(".irow", index).forEach((r) => {
     d.on(r, "pointerenter", () => {
-      pimg.src = `${WORK_BASE}${WORK[r.dataset.i][3]}-s.jpg`;
+      const w = WORK[r.dataset.i];
+      tile.className = `ph ${w.tone}`;
+      mark.textContent = w.mark;
       peek.classList.add("on");
       on = true;
     });

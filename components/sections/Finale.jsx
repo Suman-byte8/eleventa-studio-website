@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 
-const LINES = ["Every block", "is a decision.", "Stack them with care"];
+const LINES = ["Let us elevate", "what you", "create"];
 
 export default function Finale() {
   return (
@@ -24,14 +24,14 @@ export default function Finale() {
           </div>
         </div>
         <div className="end" id="fend">
-          <h3>Fifty-eight blocks.<br />Zero <em>glue.</em></h3>
-          <p className="mono" style={{ maxWidth: 280, lineHeight: 1.6, color: "rgba(247,245,240,.7)" }}>
-            Every piece you just watched land was drawn in your browser, live, as you scrolled.
+          <h3>Branding, content, PR, tech.<br />One <em>roof.</em></h3>
+          <p className="mono" style={{ maxWidth: 280, lineHeight: 1.6, color: "rgba(255,252,239,.7)" }}>
+            Everything your brand needs to look, sound and work its best, built by one team.
           </p>
         </div>
         <div className="cap mono">
-          <span><b>■</b> Fig. 01: the haus</span>
-          <span id="fcount">00 / 58 blocks placed</span>
+          <span><b>■</b> Fig. 01: the studio</span>
+          <span id="fcount">00 / 58 pieces placed</span>
         </div>
         <div className="grain" />
         <div className="flood" id="flood" />

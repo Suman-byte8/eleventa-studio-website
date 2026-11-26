@@ -1,6 +1,8 @@
 import { $, $$, clamp, disposer, eo, lerp, pageTop, smooth, view } from "./util";
 
-export const REEL_URL = "https://zxdefgavgwfxastwmmjm.supabase.co/storage/v1/object/public/assets/flagship/blockhaus/reel.mp4";
+// TODO: replace with the Eleventa Studio showreel. Until then it reuses the hero video.
+export const REEL_URL =
+  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260819_212700_3bb9329b-5c50-4257-a09b-ca85cf3654a3.mp4";
 
 /* the pinned reel: a thumbnail card grows to the full window while "Show" / "reel" ride its edges */
 export function initReel({ root, getLenis }) {

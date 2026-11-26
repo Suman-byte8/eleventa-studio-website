@@ -1,12 +1,12 @@
 "use client";
-/* eslint-disable @next/next/no-img-element -- hosted stills moved by the ribbon / peek systems */
 
 import { useEffect, useRef } from "react";
 import Lenis from "lenis";
-import Statement from "./Statement";
+import About from "./About";
+import Services from "./Services";
 import Reel from "./Reel";
 import Work from "./Work";
-import Lab from "./Lab";
+import Approach from "./Approach";
 import Finale from "./Finale";
 import Footer from "./Footer";
 import { canGL, disposer, isPhone, readView, reducedMotion } from "./lib/util";
@@ -15,10 +15,10 @@ import { initWork } from "./lib/work";
 import { initChrome } from "./lib/chrome";
 import { initReel } from "./lib/reel";
 
-/* Everything below the Aurevon hero. The page's own UI (reveals, work toggle, reel, gauge)
+/* Everything below the hero. The page's own UI (reveals, work toggle, reel, gauge)
    is wired first; three.js is imported dynamically afterwards, so a failed download only
    costs the 3D. One requestAnimationFrame loop steps Lenis and every system. */
-export default function Blockhaus() {
+export default function HomeSections() {
   const rootRef = useRef(null);
 
   useEffect(() => {
@@ -116,25 +116,31 @@ export default function Blockhaus() {
   }, []);
 
   return (
-    <div className="bh" ref={rootRef}>
+    <div className="es" ref={rootRef}>
       {/* the fixed ribbon canvas is prepended here by the ribbon system */}
-      <div className="rider" id="rider">
-        <img src="https://www.vividsites.app/media/flagship/blockhaus/work/p2-s.jpg" alt="" />
-        <span className="rl mono">Now playing: Shoal Atlas</span>
+      <div className="rider" id="rider" aria-hidden="true">
+        <div className="ph t-burgundy">
+          <span className="mono">eleventastudio</span>
+          <span className="mk">Let us elevate<br />what you create</span>
+        </div>
       </div>
-      <div className="peek" id="peek">
-        <img alt="" />
+      <div className="peek" id="peek" aria-hidden="true">
+        <div className="ph t-burgundy">
+          <span className="mono">Case study coming soon</span>
+          <span className="mk" />
+        </div>
       </div>
       <div className="gauge mono" id="gauge">
         <span id="gnum">000</span>
         <span className="trk"><i id="gbar" /></span>
       </div>
 
-      <main className="bh-main" id="top">
-        <Statement />
+      <main className="es-main">
+        <About />
+        <Services />
         <Reel />
         <Work />
-        <Lab />
+        <Approach />
         <Finale />
         <Footer />
       </main>

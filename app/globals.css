@@ -2,6 +2,23 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Eleventa Studio palette (source of truth: CLAUDE.md) */
+:root {
+  --color-cream: #FFFCEF;
+  --color-burgundy: #80011F;
+  --color-ink: #111111;
+  --color-white: #FFFFFF;
+  --color-coral: #FF8484;
+
+  /* Semantic aliases */
+  --bg: var(--color-cream);
+  --surface: var(--color-white);
+  --text: var(--color-ink);
+  --primary: var(--color-burgundy);
+  --primary-text: var(--color-cream);
+  --accent: var(--color-coral);
+}
+
 *,
 *::before,
 *::after {

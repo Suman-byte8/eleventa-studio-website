@@ -1,9 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { Flower2 } from "lucide-react";
 
-const LINKS = ["Home", "Story", "Collection", "Inquire"];
+const LINKS = [
+  { label: "Home", href: "/" },
+  { label: "Services", href: "/#services" },
+  { label: "Work", href: "/#work" },
+  { label: "About", href: "/#about" },
+  { label: "Contact", href: "/#contact" },
+];
+
+// Booking method is still TODO (CLAUDE.md §7): "Book a Call" goes to the contact section for now
+const BOOK_HREF = "/#contact";
 
 export default function Navbar() {
   const [mounted, setMounted] = useState(false);
@@ -45,21 +55,27 @@ export default function Navbar() {
     mounted ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
   }`;
 
+  const stagger = (i) => ({ transitionDelay: open ? `${150 + i * 80}ms` : "0ms" });
+  const linkEnter = `transition-[opacity,transform] duration-[600ms] ease-overlay ${
+    open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
+  }`;
+
   return (
     <>
       <nav
         className={`fixed top-0 left-0 w-full z-50 transition-colors duration-500 ${
-          scrolled ? "bg-black/80 backdrop-blur-md" : "bg-transparent"
+          scrolled ? "bg-ink/80 backdrop-blur-md" : "bg-transparent"
         }`}
       >
         <div className="max-w-[1440px] mx-auto px-6 md:px-10 flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <a
-            href="#"
+          <Link
+            href="/"
+            aria-label="Eleventa Studio home"
             className={`text-white text-xl md:text-2xl font-semibold tracking-tight z-50 ${enter} delay-0`}
           >
-            Aurevon
-          </a>
+            eleventastudio
+          </Link>
 
           {/* Center — desktop pill */}
           <div className={`hidden md:flex ${enter} ${mounted ? "delay-200" : "delay-0"}`}>
@@ -74,8 +90,14 @@ export default function Navbar() {
             </button>
           </div>
 
-          {/* Right — desktop flower */}
-          <div className={`hidden md:flex ${enter} ${mounted ? "delay-[400ms]" : "delay-0"}`}>
+          {/* Right — desktop: persistent Book a Call + flower */}
+          <div className={`hidden md:flex items-center gap-5 ${enter} ${mounted ? "delay-[400ms]" : "delay-0"}`}>
+            <Link
+              href={BOOK_HREF}
+              className="px-5 py-2 rounded-full bg-burgundy text-cream text-sm font-medium hover:bg-coral hover:text-ink transition-colors"
+            >
+              Book a Call
+            </Link>
             <Flower2 className="w-7 h-7 text-white/90" aria-hidden="true" />
           </div>
 
@@ -108,28 +130,31 @@ export default function Navbar() {
       <div
         id="site-menu"
         data-lenis-prevent
-        className={`fixed inset-0 z-40 bg-black flex flex-col items-center justify-center transition-[opacity,visibility] duration-700 ease-overlay ${
+        className={`fixed inset-0 z-40 bg-ink flex flex-col items-center justify-center transition-[opacity,visibility] duration-700 ease-overlay ${
           open ? "opacity-100 visible" : "opacity-0 invisible"
         }`}
       >
         <ul className="flex flex-col items-center gap-8 text-center">
-          {LINKS.map((label, i) => (
-            <li
-              key={label}
-              className={`transition-[opacity,transform] duration-[600ms] ease-overlay ${
-                open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-6"
-              }`}
-              style={{ transitionDelay: open ? `${150 + i * 80}ms` : "0ms" }}
-            >
-              <a
-                href="#"
+          {LINKS.map(({ label, href }, i) => (
+            <li key={label} className={linkEnter} style={stagger(i)}>
+              <Link
+                href={href}
                 onClick={() => setOpen(false)}
                 className="text-white font-instrument text-4xl md:text-6xl hover:opacity-60 transition-opacity"
               >
                 {label}
-              </a>
+              </Link>
             </li>
           ))}
+          <li className={`mt-2 ${linkEnter}`} style={stagger(LINKS.length)}>
+            <Link
+              href={BOOK_HREF}
+              onClick={() => setOpen(false)}
+              className="inline-block px-8 py-3.5 rounded-full bg-burgundy text-cream text-sm md:text-base font-medium hover:bg-coral hover:text-ink transition-colors"
+            >
+              Book a Call
+            </Link>
+          </li>
         </ul>
       </div>
     </>

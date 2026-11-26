@@ -1,7 +1,18 @@
 import "./globals.css";
 
+const description =
+  "Eleventa Studio is a one-stop creative and digital studio for businesses all over India: social media management, graphic design, PR, website design & development, and web app development.";
+
 export const metadata = {
-  title: "Aurevon",
+  title: "Eleventa Studio | Let Us Elevate What You Create",
+  description,
+  openGraph: {
+    title: "Eleventa Studio | Let Us Elevate What You Create",
+    description,
+    siteName: "Eleventa Studio",
+    locale: "en_IN",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }) {
@@ -25,7 +36,7 @@ export default function RootLayout({ children }) {
           href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap"
         />
       </head>
-      <body className="bg-black antialiased" suppressHydrationWarning>
+      <body className="bg-ink antialiased" suppressHydrationWarning>
         {children}
       </body>
     </html>
