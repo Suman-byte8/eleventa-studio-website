@@ -1,6 +1,6 @@
 # Eleventa Studio Website
 
-Next.js app using TypeScript, the App Router, and Tailwind CSS.
+Next.js app using JavaScript, the App Router, and Tailwind CSS 3.
 
 ## Development
 
