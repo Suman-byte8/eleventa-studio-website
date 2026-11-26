@@ -29,10 +29,12 @@ export default function Navbar() {
     if (!open) return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.__lenis?.stop(); // smooth scroll (sections below the hero) must pause too
     const onKey = (e) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = previous;
+      window.__lenis?.start();
       window.removeEventListener("keydown", onKey);
     };
   }, [open]);
@@ -105,6 +107,7 @@ export default function Navbar() {
       {/* Full-screen overlay menu */}
       <div
         id="site-menu"
+        data-lenis-prevent
         className={`fixed inset-0 z-40 bg-black flex flex-col items-center justify-center transition-[opacity,visibility] duration-700 ease-overlay ${
           open ? "opacity-100 visible" : "opacity-0 invisible"
         }`}

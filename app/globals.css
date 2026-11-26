@@ -10,9 +10,14 @@
   box-sizing: border-box;
 }
 
-html,
-body {
+html {
   overflow-x: hidden;
+}
+
+/* `clip`, not `hidden`: with html also non-visible, `hidden` would turn body into its
+   own scroll container and break the sticky reel / finale stages */
+body {
+  overflow-x: clip;
 }
 
 .font-instrument {
