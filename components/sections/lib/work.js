@@ -1,5 +1,9 @@
 import { $, $$, disposer, lerp } from "./util";
 
+/* Hidden until Eleventa Studio has real client work to show. Flip to `true` to bring back
+   the Work section and the navbar's "Work" link (then replace the placeholders below). */
+export const SHOW_WORK = false;
+
 /* PLACEHOLDERS — no real projects yet (CLAUDE.md: never invent clients or case studies).
    Replace each entry with a real project: name, client, service, year and imagery.
    `mark` is the service's short category label (Social, Design, PR, Web, Web App). */

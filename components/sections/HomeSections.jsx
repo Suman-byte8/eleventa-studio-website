@@ -11,7 +11,7 @@ import Finale from "./Finale";
 import Footer from "./Footer";
 import { canGL, disposer, isPhone, readView, reducedMotion } from "./lib/util";
 import { makeGeo } from "./lib/toykit";
-import { initWork } from "./lib/work";
+import { initWork, SHOW_WORK } from "./lib/work";
 import { initChrome } from "./lib/chrome";
 import { initReel } from "./lib/reel";
 
@@ -42,10 +42,10 @@ export default function HomeSections() {
     }
     const getLenis = () => lenis;
 
-    const work = initWork({ root });
+    const work = SHOW_WORK ? initWork({ root }) : null;
     const chrome = initChrome({ root, getLenis });
     const reel = initReel({ root, getLenis });
-    d.add(work.dispose);
+    if (work) d.add(work.dispose);
     d.add(chrome.dispose);
     d.add(reel.dispose);
 
@@ -56,7 +56,7 @@ export default function HomeSections() {
       if (rib) rib.tick(sy);
       reel.tick(sy);
       if (fin) fin.tick(sy, now);
-      work.tick();
+      if (work) work.tick();
       chrome.tick(sy);
       raf = requestAnimationFrame(frame);
     });
@@ -124,12 +124,14 @@ export default function HomeSections() {
           <span className="mk">Let us elevate<br />what you create</span>
         </div>
       </div>
-      <div className="peek" id="peek" aria-hidden="true">
-        <div className="ph t-burgundy">
-          <span className="mono">Case study coming soon</span>
-          <span className="mk" />
+      {SHOW_WORK && (
+        <div className="peek" id="peek" aria-hidden="true">
+          <div className="ph t-burgundy">
+            <span className="mono">Case study coming soon</span>
+            <span className="mk" />
+          </div>
         </div>
-      </div>
+      )}
       <div className="gauge mono" id="gauge">
         <span id="gnum">000</span>
         <span className="trk"><i id="gbar" /></span>
@@ -139,7 +141,7 @@ export default function HomeSections() {
         <About />
         <Services />
         <Reel />
-        <Work />
+        {SHOW_WORK && <Work />}
         <Approach />
         <Finale />
         <Footer />

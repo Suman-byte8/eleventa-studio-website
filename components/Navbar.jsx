@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Flower2 } from "lucide-react";
+import { SHOW_WORK } from "@/components/sections/lib/work";
 
 const LINKS = [
   { label: "Home", href: "/" },
   { label: "Services", href: "/#services" },
-  { label: "Work", href: "/#work" },
+  ...(SHOW_WORK ? [{ label: "Work", href: "/#work" }] : []),
   { label: "About", href: "/#about" },
   { label: "Contact", href: "/#contact" },
 ];
