@@ -24,7 +24,7 @@ export default function Approach() {
             Strategy, design, content and development sit at one table, so your idea never gets lost in a hand-off. One
             team, one point of contact, one voice for your brand.
           </p>
-          <a href="#contact" className="pill primary fade"><i />Book a Call</a>
+          <a href="#book" className="pill primary fade"><i />Book a Call</a>
         </div>
       </div>
     </section>

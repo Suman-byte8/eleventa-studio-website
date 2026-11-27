@@ -53,7 +53,7 @@ export default function Work() {
       </div>
 
       <div className="wfoot">
-        <a href="#contact" className="pill primary"><i />Book a Call</a>
+        <a href="#book" className="pill primary"><i />Book a Call</a>
       </div>
     </section>
   );

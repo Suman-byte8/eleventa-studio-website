@@ -1,25 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { Flower2 } from "lucide-react";
 import { SHOW_WORK } from "@/components/sections/lib/work";
+import { BOOK_HREF, NAV, scrollToHash } from "@/components/sections/lib/site";
 
-const LINKS = [
-  { label: "Home", href: "/" },
-  { label: "Services", href: "/#services" },
-  ...(SHOW_WORK ? [{ label: "Work", href: "/#work" }] : []),
-  { label: "About", href: "/#about" },
-  { label: "Contact", href: "/#contact" },
-];
-
-// Booking method is still TODO (CLAUDE.md §7): "Book a Call" goes to the contact section for now
-const BOOK_HREF = "/#contact";
+// single page: every entry scrolls to its section (Work only once there is client work to show)
+const LINKS = SHOW_WORK ? [...NAV.slice(0, 3), { label: "Work", href: "#work" }, ...NAV.slice(3)] : NAV;
 
 export default function Navbar() {
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState("#top");
 
   // Entrance: mount after 100ms
   useEffect(() => {
@@ -50,7 +43,34 @@ export default function Navbar() {
     };
   }, [open]);
 
+  // highlight the section under the middle of the screen (the last one whose top has passed it)
+  useEffect(() => {
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const mid = window.innerHeight * 0.5;
+      let current = LINKS[0].href;
+      for (const l of LINKS) {
+        const el = l.href === "#top" ? document.querySelector("section") : document.querySelector(l.href);
+        if (el && el.getBoundingClientRect().top <= mid) current = l.href;
+      }
+      setActive(current);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, []);
+
   const toggle = () => setOpen((v) => !v);
+
+  // close the menu (which also resumes smooth scroll) and glide to the section
+  const go = (e, href) => {
+    e.preventDefault();
+    setOpen(false);
+    window.__lenis?.start();
+    if (!scrollToHash(href)) window.location.hash = href;
+  };
 
   const enter = `transition-[opacity,transform] duration-700 ease-entrance ${
     mounted ? "opacity-100 translate-y-0" : "opacity-0 -translate-y-4"
@@ -70,13 +90,14 @@ export default function Navbar() {
       >
         <div className="max-w-[1440px] mx-auto px-6 md:px-10 flex items-center justify-between h-16 md:h-20">
           {/* Logo */}
-          <Link
-            href="/"
-            aria-label="Eleventa Studio home"
+          <a
+            href="#top"
+            onClick={(e) => go(e, "#top")}
+            aria-label="Eleventa Studio, back to top"
             className={`text-white text-xl md:text-2xl font-semibold tracking-tight z-50 ${enter} delay-0`}
           >
             eleventastudio
-          </Link>
+          </a>
 
           {/* Center — desktop pill */}
           <div className={`hidden md:flex ${enter} ${mounted ? "delay-200" : "delay-0"}`}>
@@ -93,12 +114,13 @@ export default function Navbar() {
 
           {/* Right — desktop: persistent Book a Call + flower */}
           <div className={`hidden md:flex items-center gap-5 ${enter} ${mounted ? "delay-[400ms]" : "delay-0"}`}>
-            <Link
+            <a
               href={BOOK_HREF}
+              onClick={(e) => go(e, BOOK_HREF)}
               className="px-5 py-2 rounded-full bg-burgundy text-cream text-sm font-medium hover:bg-coral hover:text-ink transition-colors"
             >
               Book a Call
-            </Link>
+            </a>
             <Flower2 className="w-7 h-7 text-white/90" aria-hidden="true" />
           </div>
 
@@ -138,23 +160,24 @@ export default function Navbar() {
         <ul className="flex flex-col items-center gap-8 text-center">
           {LINKS.map(({ label, href }, i) => (
             <li key={label} className={linkEnter} style={stagger(i)}>
-              <Link
+              <a
                 href={href}
-                onClick={() => setOpen(false)}
-                className="text-white font-instrument text-4xl md:text-6xl hover:opacity-60 transition-opacity"
+                onClick={(e) => go(e, href)}
+                aria-current={active === href ? "location" : undefined}
+                className="text-white aria-[current=location]:text-coral font-instrument text-4xl md:text-6xl hover:opacity-60 transition-opacity"
               >
                 {label}
-              </Link>
+              </a>
             </li>
           ))}
           <li className={`mt-2 ${linkEnter}`} style={stagger(LINKS.length)}>
-            <Link
+            <a
               href={BOOK_HREF}
-              onClick={() => setOpen(false)}
+              onClick={(e) => go(e, BOOK_HREF)}
               className="inline-block px-8 py-3.5 rounded-full bg-burgundy text-cream text-sm md:text-base font-medium hover:bg-coral hover:text-ink transition-colors"
             >
               Book a Call
-            </Link>
+            </a>
           </li>
         </ul>
       </div>

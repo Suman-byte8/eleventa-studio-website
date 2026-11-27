@@ -20,7 +20,7 @@ export default function Services() {
       </div>
       <div className="slist">
         {SERVICES.map((s, i) => (
-          <a key={s.name} className="srow" href="#contact" aria-label={`${s.name}: book a call`}>
+          <a key={s.name} className="srow" href="#book" aria-label={`${s.name}: book a call`}>
             <span className="mono">{String(i + 1).padStart(2, "0")}</span>
             <b>{s.name}</b>
             <p>{s.text}</p>

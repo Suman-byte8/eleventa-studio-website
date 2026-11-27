@@ -13,7 +13,7 @@ export default function About() {
             roof, so your brand looks, sounds and works the same everywhere it shows up.
           </p>
           {/* was "View Our Work" (#work) — restore when the Work section is shown again */}
-          <a href="#contact" className="pill fade"><i />Get in Touch</a>
+          <a href="#book" className="pill fade"><i />Get in Touch</a>
         </div>
       </div>
     </section>

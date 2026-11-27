@@ -4,7 +4,7 @@ const LINES = ["Let us elevate", "what you", "create"];
 
 export default function Finale() {
   return (
-    <section className="fin" id="fin">
+    <section className="fin" id="fin" data-dark>
       <div className="stick">
         {/* the WebGL canvas is prepended here by the finale system */}
         <div className="vig" />

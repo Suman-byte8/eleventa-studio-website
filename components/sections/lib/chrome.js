@@ -1,4 +1,5 @@
 import { $, $$, clamp, disposer, pageTop, smooth, view } from "./util";
+import { scrollToHash } from "./site";
 
 /* reveals (.rv / .fade / .pc get .in once), Lenis anchor links, years, and the scroll gauge */
 export function initChrome({ root, getLenis }) {
@@ -18,18 +19,12 @@ export function initChrome({ root, getLenis }) {
   $$(".rv,.fade,.pc", root).forEach((el) => io.observe(el));
   d.add(() => io.disconnect());
 
-  // anchor links scroll with Lenis
+  // in-page anchor links scroll smoothly (Lenis when running), clear of the fixed navbar
   $$('a[href^="#"]', root).forEach((a) =>
     d.on(a, "click", (e) => {
       const id = a.getAttribute("href");
       if (id === "#") return;
-      const t = id === "#top" ? 0 : document.querySelector(id);
-      if (t === null) return;
-      e.preventDefault();
-      const lenis = getLenis();
-      if (lenis) lenis.scrollTo(t, { duration: 1.6 });
-      else if (t === 0) scrollTo(0, 0);
-      else t.scrollIntoView();
+      if (scrollToHash(id)) e.preventDefault();
     })
   );
 
@@ -39,7 +34,8 @@ export function initChrome({ root, getLenis }) {
 
   // gauge
   const gauge = $("#gauge", root), gnum = $("#gnum", root), gbar = $("#gbar", root);
-  const fin = $("#fin", root), ft = $("#contact", root);
+  // sections with a dark ground (finale, contact) flip the gauge to cream
+  const darks = $$("[data-dark]", root);
   function tick(sy) {
     const { VH } = view;
     const max = document.documentElement.scrollHeight - VH;
@@ -47,10 +43,13 @@ export function initChrome({ root, getLenis }) {
     gnum.textContent = String(Math.round(p * 100)).padStart(3, "0");
     gbar.style.transform = `scaleY(${p})`;
     gauge.style.opacity = smooth(VH * 0.3, VH * 0.7, sy);
-    const ftop = pageTop(fin) - sy, fbot = ftop + fin.offsetHeight;
-    const gy = VH - 60;
-    const fpanelTop = pageTop(ft) - sy;
-    gauge.classList.toggle("dark", ftop < gy && fbot > gy && !(fpanelTop < gy));
+    const gy = sy + VH - 60;
+    let dark = false;
+    for (const el of darks) {
+      const t = pageTop(el);
+      if (gy > t && gy < t + el.offsetHeight) { dark = true; break; }
+    }
+    gauge.classList.toggle("dark", dark);
   }
 
   return { tick, dispose: d.run };

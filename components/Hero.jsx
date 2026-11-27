@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { BOOK_HREF, scrollToHash } from "@/components/sections/lib/site";
 
 const VIDEO_SRC =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260819_212700_3bb9329b-5c50-4257-a09b-ca85cf3654a3.mp4";
@@ -29,7 +29,7 @@ export default function Hero() {
   }`;
 
   return (
-    <section className="relative w-full h-screen overflow-hidden flex items-end justify-center">
+    <section id="top" className="relative w-full h-screen overflow-hidden flex items-end justify-center">
       {/* Background video */}
       <div
         className={`absolute inset-0 transition-[opacity,transform] duration-[1400ms] ease-entrance ${
@@ -66,13 +66,14 @@ export default function Hero() {
         </p>
 
         <div className={`${enter} ${mounted ? "delay-[800ms]" : "delay-0"}`}>
-          {/* Booking method is still TODO (CLAUDE.md §7): goes to the contact section for now */}
-          <Link
-            href="/#contact"
+          {/* scrolls to the contact form at the end of the page */}
+          <a
+            href={BOOK_HREF}
+            onClick={(e) => { if (scrollToHash(BOOK_HREF)) e.preventDefault(); }}
             className="inline-block px-8 py-3.5 bg-burgundy text-cream text-sm md:text-base font-medium rounded-full hover:bg-coral hover:text-ink transition-colors"
           >
             Book a Call
-          </Link>
+          </a>
         </div>
       </div>
     </section>
