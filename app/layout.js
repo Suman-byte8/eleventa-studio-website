@@ -3,8 +3,8 @@ import "./globals.css";
 
 // Microsoft Clarity (session recordings & heatmaps) — project id from the Clarity dashboard
 const CLARITY_ID = "zlv2g8e360";
-// Google Tag Manager container id
-const GTM_ID = "GTM-PJBDKL9D";
+// Google Tag Manager containers (both share one window.dataLayer)
+const GTM_IDS = ["GTM-PJBDKL9D", "GTM-TQGTCTSK"];
 
 const description =
   "Eleventa Studio is a one-stop creative and digital studio for businesses all over India: social media management, graphic design, PR, website design & development, and web app development.";
@@ -57,7 +57,9 @@ export default function RootLayout({ children }) {
           function gtag(){dataLayer.push(arguments);}
           gtag('js', new Date());`}
         </Script>
-        <Script id="gtm" strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`} />
+        {GTM_IDS.map((id) => (
+          <Script key={id} id={`gtm-${id}`} strategy="afterInteractive" src={`https://www.googletagmanager.com/gtm.js?id=${id}`} />
+        ))}
       </body>
     </html>
   );
