@@ -1,4 +1,8 @@
+import Script from "next/script";
 import "./globals.css";
+
+// Microsoft Clarity (session recordings & heatmaps) — project id from the Clarity dashboard
+const CLARITY_ID = "zlv2g8e360";
 
 const description =
   "Eleventa Studio is a one-stop creative and digital studio for businesses all over India: social media management, graphic design, PR, website design & development, and web app development.";
@@ -38,6 +42,13 @@ export default function RootLayout({ children }) {
       </head>
       <body className="bg-ink antialiased" suppressHydrationWarning>
         {children}
+        <Script id="ms-clarity" strategy="afterInteractive">
+          {`(function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+          })(window, document, "clarity", "script", "${CLARITY_ID}");`}
+        </Script>
       </body>
     </html>
   );
