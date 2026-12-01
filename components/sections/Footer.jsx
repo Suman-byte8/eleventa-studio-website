@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import ContactForm from "./ContactForm";
-import { BOOK_HREF, EMAIL, EXT, NAV, PHONE_DISPLAY, PHONE_TEL, SOCIAL, whatsappLink } from "./lib/site";
+import { BOOK_HREF, EMAIL, EXT, NAV, PHONE_DISPLAY, PHONE_TEL, PRIVACY_HREF, SOCIAL, homeHref, whatsappLink } from "./lib/site";
 
 const BOOK = "Book a Call";
 
@@ -31,6 +33,7 @@ export default function Footer() {
   const cardsRef = useRef(null);
   useMagnet(cardsRef);
   const wa = whatsappLink();
+  const onHome = usePathname() === "/";
 
   return (
     <footer className="foot" id="contact" data-dark>
@@ -89,9 +92,15 @@ export default function Footer() {
           </div>
           <div>
             <h4>Explore</h4>
-            {NAV.map((n) => (
-              <a key={n.href} href={n.href}>{n.label}</a>
-            ))}
+            {/* this contact section is on every page; the others live on the home page */}
+            {NAV.map((n) =>
+              onHome || n.href === "#contact" ? (
+                <a key={n.href} href={n.href}>{n.label}</a>
+              ) : (
+                <Link key={n.href} href={homeHref(n.href, onHome)}>{n.label}</Link>
+              )
+            )}
+            <Link href={PRIVACY_HREF}>Privacy Policy</Link>
           </div>
           <div>
             <h4>Say hi</h4>
@@ -108,6 +117,7 @@ export default function Footer() {
 
         <div className="fbase mono">
           <span>© <span data-year>2026</span> Eleventa Studio</span>
+          <Link href={PRIVACY_HREF}>Privacy Policy</Link>
           <span>Let Us Elevate What You Create</span>
           <a href="#top">Back to top ↑</a>
         </div>

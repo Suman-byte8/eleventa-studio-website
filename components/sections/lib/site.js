@@ -25,6 +25,12 @@ export const NAV = [
 /* Every "Book a Call" scrolls to the contact form (booking method is still TODO, CLAUDE.md §7). */
 export const BOOK_HREF = "#book";
 
+export const PRIVACY_HREF = "/privacy";
+
+/* A home-page section link that also works from other pages (e.g. /privacy):
+   on "/" it stays "#section"; elsewhere it leads back to "/#section" ("#top" → "/"). */
+export const homeHref = (hash, onHome) => (onHome ? hash : hash === "#top" ? "/" : `/${hash}`);
+
 const NAV_OFFSET = 72; // keep section tops clear of the fixed navbar
 
 /* Smooth-scroll to "#id" (or "#top") with Lenis when it's running, natively otherwise.

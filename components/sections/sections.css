@@ -185,7 +185,8 @@ html.lenis body { height: auto; }
 @keyframes es-gr { 0% { transform: translate(0, 0); } 25% { transform: translate(-8%, 4%); } 50% { transform: translate(5%, -6%); } 75% { transform: translate(-3%, 7%); } 100% { transform: translate(0, 0); } }
 
 /* ---------- contact (footer) ---------- */
-.foot { position: relative; z-index: 3; background: var(--burgundy); padding-top: 0; margin-top: -60vh; }
+.foot { position: relative; z-index: 3; background: var(--burgundy); padding-top: 0; }
+.fin + .foot { margin-top: -60vh; } /* slides up over the finale flood (home page only) */
 .fpanel { position: relative; background: var(--burgundy); color: var(--cream); padding: 120px var(--g) 36px; overflow: hidden; }
 .fpanel .ask { display: flex; align-items: center; gap: 12px; }
 .fpanel .ask i { width: 8px; height: 8px; border-radius: 2px; background: var(--coral); }
