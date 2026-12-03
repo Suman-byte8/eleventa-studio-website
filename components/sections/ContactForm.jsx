@@ -44,41 +44,56 @@ export default function ContactForm() {
 
   return (
     <form className="cform" onSubmit={onSubmit} aria-label="Book a call">
-      <div className="cf-row">
+      <div className="cf-top">
+        <p className="mono">Project enquiry</p>
+        <p className="mono cf-req">* Required</p>
+      </div>
+
+      <fieldset className="cf-step">
+        <legend><b>01</b>What do you need?</legend>
+        <p className="cf-note">Pick as many as you like.</p>
+        <div className="chips">
+          {[...SERVICES.map((s) => s.name), NOT_SURE].map((n) => (
+            <button key={n} type="button" className="chip" aria-pressed={picked.includes(n)} onClick={() => toggle(n)}>
+              <i aria-hidden="true" />{n}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="cf-step">
+        <legend><b>02</b>About you</legend>
         <label className="field">
           <span className="mono">Your name *</span>
           <input name="name" required autoComplete="name" placeholder="Full name" />
         </label>
-        <label className="field">
-          <span className="mono">Email</span>
-          <input id="cf-email" name="email" type="email" autoComplete="email" placeholder="you@business.com" />
-        </label>
-      </div>
-      <div className="cf-row">
-        <label className="field">
-          <span className="mono">Phone / WhatsApp</span>
-          <input name="phone" type="tel" autoComplete="tel" placeholder="+91" />
-        </label>
-        <p className="field cf-hint">Email or phone, whichever you prefer.</p>
-      </div>
-
-      <fieldset className="chips">
-        <legend className="mono">What can we help with?</legend>
-        {[...SERVICES.map((s) => s.name), NOT_SURE].map((n) => (
-          <button key={n} type="button" className="chip" aria-pressed={picked.includes(n)} onClick={() => toggle(n)}>
-            <i aria-hidden="true" />{n}
-          </button>
-        ))}
+        <div className="cf-row">
+          <label className="field">
+            <span className="mono">Email</span>
+            <input id="cf-email" name="email" type="email" autoComplete="email" placeholder="you@business.com" />
+          </label>
+          <label className="field">
+            <span className="mono">Phone / WhatsApp</span>
+            <input name="phone" type="tel" autoComplete="tel" placeholder="+91" />
+          </label>
+        </div>
+        <p className="cf-note">Email or phone, whichever you prefer. One is enough.</p>
       </fieldset>
 
-      <label className="field">
-        <span className="mono">Tell us about your business</span>
-        <textarea name="message" rows={4} placeholder="What you do, what you need, any timelines." />
-      </label>
+      <fieldset className="cf-step">
+        <legend><b>03</b>Your project</legend>
+        <label className="field">
+          <span className="mono">Tell us about your business</span>
+          <textarea name="message" rows={3} placeholder="What you do, what you need, any timelines." />
+        </label>
+      </fieldset>
 
-      <div className="cf-actions">
-        <button type="submit" value="whatsapp" className="pill primary"><i />Send on WhatsApp</button>
-        <button type="submit" value="email" className="pill"><i />Send by email</button>
+      <div className="cf-send">
+        <div className="cf-actions">
+          <button type="submit" value="whatsapp" className="pill primary"><i />Send on WhatsApp</button>
+          <button type="submit" value="email" className="pill"><i />Send by email</button>
+        </div>
+        <p className="cf-note">Opens WhatsApp or your email app with your message ready to send.</p>
       </div>
       <p className={`cf-status ${status.kind}`} role="status" aria-live="polite">{status.text}</p>
     </form>

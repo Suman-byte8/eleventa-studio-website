@@ -1,32 +1,43 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Check, Copy, Mail, MessageCircle, Phone } from "lucide-react";
 import Buddy from "./Buddy";
 import ContactForm from "./ContactForm";
 import { SERVICES } from "./Services";
-import { BOOK_HREF, EMAIL, EXT, NAV, PHONE_DISPLAY, PHONE_TEL, PRIVACY_HREF, SOCIAL, homeHref, whatsappLink } from "./lib/site";
+import { EMAIL, EXT, NAV, PHONE_DISPLAY, PHONE_TEL, PRIVACY_HREF, SOCIAL, homeHref, whatsappLink } from "./lib/site";
 
-const BOOK = "Book a Call";
+/* What happens after the form (no timings or promises the studio hasn't made). */
+const STEPS = [
+  { t: "Tell us the basics", d: "Your business, what you need, and the best way to reach you." },
+  { t: "We get in touch", d: "On WhatsApp, a call or email, whichever suits you." },
+  { t: "We map the work", d: "On the call we shape a plan for your brand, content, PR or tech." },
+];
 
-/* Direct-contact cards drift toward the pointer, then spring back. */
-function useMagnet(ref) {
+/* "Copy" for the number and the address: handy on desktop, where tel:/mailto: often go nowhere. */
+function CopyButton({ value, label }) {
+  const [done, setDone] = useState(false);
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion:reduce)").matches || matchMedia("(pointer:coarse)").matches) return;
-    const els = [...ref.current.querySelectorAll(".magnet")];
-    const offs = els.map((el) => {
-      const move = (e) => {
-        const r = el.getBoundingClientRect();
-        el.style.transform = `translate(${(e.clientX - (r.left + r.width / 2)) * 0.12}px, ${(e.clientY - (r.top + r.height / 2)) * 0.18}px)`;
-      };
-      const leave = () => { el.style.transform = ""; };
-      el.addEventListener("pointermove", move);
-      el.addEventListener("pointerleave", leave);
-      return () => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); };
-    });
-    return () => offs.forEach((f) => f());
-  }, [ref]);
+    if (!done) return;
+    const t = setTimeout(() => setDone(false), 1800);
+    return () => clearTimeout(t);
+  }, [done]);
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(value);
+      setDone(true);
+    } catch {
+      /* clipboard blocked: the value is on screen and selectable anyway */
+    }
+  };
+  return (
+    <button type="button" className="bk-act" onClick={copy} aria-label={done ? `${label} copied` : `Copy ${label}`}>
+      {done ? <Check size={15} strokeWidth={2} aria-hidden="true" /> : <Copy size={15} strokeWidth={1.75} aria-hidden="true" />}
+      <span aria-hidden="true">{done ? "Copied" : "Copy"}</span>
+    </button>
+  );
 }
 
 /* A label that rolls up to a coral copy of itself on hover (see .fl in sections.css). */
@@ -69,14 +80,12 @@ function useFooterLife(ref, clockRef) {
   }, [ref, clockRef]);
 }
 
-/* The contact section that closes the page: the big "Book a Call", the booking form with
-   direct contact cards, then the footer proper: links, the mascot, the wordmark and the base
-   line (contact details exactly as in CLAUDE.md §8). */
+/* The contact section that closes the page: the "Book a Call" desk (heading, the form, what
+   happens next, direct contact), then the footer proper: links, the mascot, the wordmark and
+   the base line (contact details exactly as in CLAUDE.md §8). */
 export default function Footer() {
   const rootRef = useRef(null);
-  const cardsRef = useRef(null);
   const clockRef = useRef(null);
-  useMagnet(cardsRef);
   useFooterLife(rootRef, clockRef);
   const wa = whatsappLink();
   const onHome = usePathname() === "/";
@@ -84,52 +93,63 @@ export default function Footer() {
   return (
     <footer className="foot" id="contact" data-dark ref={rootRef}>
       <div className="fpanel">
-        <div className="ask mono"><i />Ready to elevate what you create?</div>
-
-        {/* scrolls down to the form; each letter carries its own copy (::after) so hover rolls it up */}
-        <a href={BOOK_HREF} className="lets" id="lets" data-reveal aria-label="Book a Call: jump to the form">
-          {[...BOOK].map((c, i) =>
-            c === " " ? (
-              <span key={i} className="ch sp" />
-            ) : (
-              <span key={i} className="ch" aria-hidden="true" style={{ "--i": i }}>
-                <span data-c={c} style={{ transitionDelay: `${i * 18}ms` }}>{c}</span>
-              </span>
-            )
-          )}
-        </a>
-
-        <div className="book" id="book">
-          <div className="book-intro">
-            <h2>Tell us what you&apos;re building.</h2>
-            <p>A few details and we&apos;ll set up a call. Prefer to skip the form? Reach us directly.</p>
+        {/* every "Book a Call" on the site lands here */}
+        <section className="book" id="book" aria-labelledby="book-title">
+          <div className="bk-head" data-reveal>
+            <p className="ask mono"><i />Ready to elevate what you create?</p>
+            <h2 className="bk-title" id="book-title">
+              <span className="bk-ln"><span>Book a</span></span>
+              <span className="bk-ln"><span>Call<em>.</em></span></span>
+            </h2>
+            <p className="bk-lede">Tell us what you&apos;re building. A few details and we&apos;ll set up a call.</p>
           </div>
-          <div className="book-grid" data-reveal>
-            <div className="book-form">
-              <ContactForm />
-            </div>
-            <div className="book-cards" ref={cardsRef}>
-              <a className="ccard magnet c-wa" href={wa} {...EXT}>
-                <span className="mono">WhatsApp</span>
-                <b>Chat with us</b>
-                <span className="cc-sub">{PHONE_DISPLAY}</span>
-                <span className="cc-go" aria-hidden="true">↗</span>
-              </a>
-              <a className="ccard magnet c-call" href={PHONE_TEL}>
-                <span className="mono">Call</span>
-                <b>{PHONE_DISPLAY}</b>
-                <span className="cc-sub">Call or WhatsApp</span>
-                <span className="cc-go" aria-hidden="true">↗</span>
-              </a>
-              <a className="ccard magnet c-mail" href={`mailto:${EMAIL}`}>
-                <span className="mono">Email</span>
-                <b className="cc-mail">{EMAIL}</b>
-                <span className="cc-sub">Write to us anytime</span>
-                <span className="cc-go" aria-hidden="true">↗</span>
-              </a>
+
+          <div className="bk-form" data-reveal>
+            <ContactForm />
+          </div>
+
+          <div className="bk-more" data-reveal>
+            <ol className="bk-steps">
+              {STEPS.map((s, i) => (
+                <li key={s.t}>
+                  <span className="mono">0{i + 1}</span>
+                  <div>
+                    <b>{s.t}</b>
+                    <p>{s.d}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <div className="bk-direct">
+              <p className="mono bk-label">Prefer to skip the form?</p>
+              <div className="bk-row">
+                <span className="bk-ic" aria-hidden="true"><Phone size={18} strokeWidth={1.75} /></span>
+                <div className="bk-txt">
+                  <span className="mono">Call or WhatsApp</span>
+                  <a className="bk-val" href={PHONE_TEL}>{PHONE_DISPLAY}</a>
+                </div>
+                <div className="bk-acts">
+                  <a className="bk-act solid" href={wa} {...EXT}>
+                    <MessageCircle size={15} strokeWidth={1.75} aria-hidden="true" />
+                    <span>WhatsApp</span>
+                  </a>
+                  <CopyButton value={PHONE_DISPLAY} label="phone number" />
+                </div>
+              </div>
+              <div className="bk-row">
+                <span className="bk-ic" aria-hidden="true"><Mail size={18} strokeWidth={1.75} /></span>
+                <div className="bk-txt">
+                  <span className="mono">Email</span>
+                  <a className="bk-val bk-mail" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                </div>
+                <div className="bk-acts">
+                  <CopyButton value={EMAIL} label="email address" />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
+        </section>
 
         <div className="fend">
           <div className="fend-lead" data-reveal>
