@@ -1,18 +1,82 @@
 import { $, C, clamp, disposer, lerp, pageTop, smooth, view } from "./util";
 
-/* flat twisted paper bands drawn in page space on a fixed orthographic canvas */
-const PATHS = {
-  a: {
-    el: "#about", w: 74, flips: [0.8, 2], cols: [C.coral, C.burgundy], rider: true,
-    d: [[1640, 90, 0], [1380, 120, 60], [1130, 220, 120], [930, 380, 80], [700, 500, 20], [480, 560, -20], [330, 600, 0], [252, 640, 0]],
-    m: [[460, 40, 0], [395, 80, 30], [360, 150, 40], [372, 215, 0], [330, 262, -20], [250, 280, 0], [195, 300, 0]],
+/* Satin bands drawn in page space on a fixed orthographic canvas. Each route is computed from
+   the live layout of its section (headline, paragraph, button), so the band always travels
+   through the empty space around the copy and never across it, at any screen width. Width is
+   constant and the twists are slow, eased half-turns: no wobble. */
+
+// a box relative to the section (offsets ignore the scroll/reveal transforms)
+function box(el, sec) {
+  let x = 0, y = 0;
+  for (let n = el; n && n !== sec; n = n.offsetParent) { x += n.offsetLeft; y += n.offsetTop; }
+  const w = el.offsetWidth, h = el.offsetHeight;
+  return { l: x, t: y, r: x + w, b: y + h, w, h };
+}
+const union = (bs) => bs.reduce((a, b) => ({ l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) }));
+const lines = (sec) => union([...sec.querySelectorAll(".big .ln > span")].map((s) => box(s, sec)));
+const single = (sec) => getComputedStyle(sec.querySelector(".cols")).gridTemplateColumns.split(" ").length < 2;
+
+const ROUTES = {
+  // "One studio, every brief.": down the strip right of the paragraph, under the button, onto the card
+  about(sec, W, hw, card) {
+    const H = lines(sec);
+    // the copy itself (the .txt cell stretches to its grid row, so measure what is inside it)
+    const txt = union([...sec.querySelectorAll(".txt > *")].map((e) => box(e, sec)));
+    txt.w = txt.r - txt.l;
+    const sp = box(sec.querySelector(".stmt-spacer"), sec);
+    if (single(sec)) {
+      // one column: a single J from the right edge into the top of the card (no hooks), one twist
+      // on the straight run
+      const T = { x: W * 0.5, y: sp.t + 56 };
+      return {
+        T,
+        twists: [0.38],
+        pts: [[W + 80, H.b - 6], [W * 0.82, sp.t - 8], [W * 0.62, sp.t + 6], [T.x + 6, sp.t + 34], [T.x, T.y]],
+      };
+    }
+    const xs = Math.min(W - hw - 6, txt.r + Math.max(hw + 22, (W - txt.r) * 0.5));
+    const T = { x: sp.l + card.w / 2 + 24, y: txt.b + 72 };
+    return {
+      T,
+      pts: [
+        [W + 140, H.t - 140],
+        [xs + 40, H.t + (H.b - H.t) * 0.3],
+        [xs, txt.t + 10],
+        [xs - 24, txt.b + 30],
+        [txt.l + txt.w * 0.5, txt.b + hw + 52],
+        [T.x + card.w * 0.55, T.y - 6],
+        [T.x, T.y],
+      ],
+    };
   },
-  b: {
-    el: "#approach", w: 54, flips: [0.36, 0.74], cols: [C.burgundy, C.coral],
-    d: [[1620, 30, 0], [1320, 70, 60], [1070, 180, 120], [1010, 400, 120], [1120, 590, 40], [1340, 560, -60], [1390, 330, -60], [1180, 220, 0], [930, 300, 60], [790, 470, 30], [960, 600, 0], [1260, 610, -30], [1640, 560, 0]],
-    m: [[440, 60, 0], [330, 40, 30], [270, 120, 60], [300, 330, 30], [340, 520, 0], [200, 600, -30], [60, 520, 0], [-60, 480, 0]],
+  // "Made with intent…": one bow through the open space right of the headline, above the copy
+  approach(sec, W, hw) {
+    const H = lines(sec);
+    const c = box(sec.querySelector(".cols"), sec);
+    const copyTop = c.t + 60; // .txt has a 60px top pad
+    if (single(sec)) {
+      const g = Math.max(40, c.t - H.b);
+      return { pts: [[W + 80, H.b - 14], [W * 0.6, H.b + g * 0.42], [W * 0.18, H.b + g * 0.62], [-80, H.b + g * 0.5]] };
+    }
+    const x0 = H.r + hw + 48, band = W - x0, hh = H.b - H.t;
+    return {
+      pts: [
+        [W + 160, H.t - 160],
+        [x0 + band * 0.66, H.t + hh * 0.12],
+        [x0 + band * 0.12, H.t + hh * 0.56],
+        [x0 + band * 0.42, H.b + (copyTop - H.b) * 0.4],
+        [W + 160, H.b + (copyTop - H.b) * 0.2 - hh * 0.25],
+      ],
+    };
   },
 };
+
+const PATHS = {
+  a: { el: "#about", route: "about", w: 70, twists: [0.16, 0.7], cols: [C.coral, C.burgundy], rider: true },
+  b: { el: "#approach", route: "approach", w: 52, twists: [0.74], cols: [C.burgundy, C.coral] },
+};
+// smootherstep: the half-turns ease in and out
+const ease = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * t * (t * (t * 6 - 15) + 10); };
 
 export function initRibbons({ THREE, RoomEnvironment, root }) {
   const d = disposer();
@@ -40,11 +104,15 @@ export function initRibbons({ THREE, RoomEnvironment, root }) {
   scene.add(new THREE.AmbientLight(0xffffff, 0.55));
 
   const UP = new THREE.Vector3(0, 0, 1);
-  function build(def) {
-    const phone = view.VW < 760, base = phone ? 390 : 1440, s = view.VW / base;
-    const pts = (phone ? def.m : def.d).map(([x, y, z]) => new THREE.Vector3(x * s, -y * s, z * s));
+  const riderEl = $("#rider", root);
+  function build(def, sec) {
+    const W = view.VW, phone = W < 760;
+    const hw = (def.w * (phone ? 0.5 : clamp(W / 1440, 0.8, 1.15))) / 2;
+    const card = { w: riderEl?.offsetWidth || 300, h: riderEl?.offsetHeight || 200 };
+    const { pts: raw, twists = def.twists } = ROUTES[def.route](sec, W, hw, card);
+    const pts = raw.map(([x, y]) => new THREE.Vector3(x, -y, 0));
     const curve = new THREE.CatmullRomCurve3(pts, false, "centripetal", 0.5);
-    const SEG = 420, hw = def.w * Math.max(0.62, Math.min(1, s)) * 0.5 * (phone ? 0.62 : 1);
+    const SEG = 480;
     const pos = new Float32Array((SEG + 1) * 2 * 3), nor = new Float32Array((SEG + 1) * 2 * 3), idx = [];
     const T = new THREE.Vector3(), Bn = new THREE.Vector3(), Z = new THREE.Vector3(), Wd = new THREE.Vector3(), N = new THREE.Vector3(), P = new THREE.Vector3();
     const samples = [];
@@ -54,14 +122,15 @@ export function initRibbons({ THREE, RoomEnvironment, root }) {
       curve.getTangentAt(u, T);
       Bn.crossVectors(T, UP).normalize();
       Z.crossVectors(Bn, T).normalize();
-      const th = Math.PI * (smooth(def.flips[0], def.flips[0] + 0.1, u) + smooth(def.flips[1], def.flips[1] + 0.1, u)) + Math.sin(u * 13 + 1.7) * 0.32;
+      // slow half-turns centred on each twist point; a slight constant cant so the satin catches light
+      const th = 0.3 + Math.PI * twists.reduce((a, c) => a + ease(c - 0.13, c + 0.13, u), 0);
       Wd.copy(Bn).multiplyScalar(Math.cos(th)).addScaledVector(Z, Math.sin(th));
       N.crossVectors(T, Wd).normalize();
       // taper the very tip so the end reads as a folded paper end
       const taper = 1 - smooth(0.985, 1, u) * 0.35;
       pos.set([P.x + Wd.x * hw * taper, P.y + Wd.y * hw * taper, P.z + Wd.z * hw * taper, P.x - Wd.x * hw * taper, P.y - Wd.y * hw * taper, P.z - Wd.z * hw * taper], i * 6);
       nor.set([N.x, N.y, N.z, N.x, N.y, N.z], i * 6);
-      samples.push({ x: P.x, y: P.y, tx: T.x, ty: T.y, dx: P.x / s, dy: -P.y / s });
+      samples.push({ x: P.x, y: P.y, tx: T.x, ty: T.y });
       if (i < SEG) {
         const a = i * 2;
         idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
@@ -71,15 +140,8 @@ export function initRibbons({ THREE, RoomEnvironment, root }) {
     g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
     g.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
     g.setIndex(idx);
-    let uShow = 1;
-    for (let i = 0; i <= SEG; i++) {
-      const q = samples[i];
-      if (phone ? q.dy > 240 && q.dx < 200 : q.dx < 560 && q.dy > 480) {
-        uShow = i / SEG;
-        break;
-      }
-    }
-    return { g, samples, SEG, uShow };
+    // the card appears over the last stretch, as the band reaches it
+    return { g, samples, SEG, uShow: 0.8 };
   }
 
   const list = [];
@@ -94,7 +156,7 @@ export function initRibbons({ THREE, RoomEnvironment, root }) {
     r.rebuild = () => {
       group.clear();
       if (r.geo) r.geo.g.dispose();
-      r.geo = build(def);
+      r.geo = build(def, r.sec);
       group.add(new THREE.Mesh(r.geo.g, front), new THREE.Mesh(r.geo.g, back));
     };
     r.rebuild();
@@ -111,6 +173,10 @@ export function initRibbons({ THREE, RoomEnvironment, root }) {
   }
   resize();
   d.on(window, "resize", resize);
+  // the routes follow the copy, so re-measure once the real typefaces are in
+  let alive = true;
+  d.add(() => { alive = false; });
+  document.fonts?.ready?.then(() => alive && resize());
 
   let wasVisible = true;
   function tick(sy) {
