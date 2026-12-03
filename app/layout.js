@@ -1,4 +1,5 @@
 import Script from "next/script";
+import Loader from "@/components/Loader";
 import "./globals.css";
 
 // Microsoft Clarity (session recordings & heatmaps) — project id from the Clarity dashboard
@@ -43,6 +44,11 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body className="bg-ink antialiased" suppressHydrationWarning>
+        {/* first child of <body>: covers the page until it has loaded (globals.css relies on this) */}
+        <Loader />
+        <noscript>
+          <style>{".ld{display:none!important}"}</style>
+        </noscript>
         {children}
         <Script id="ms-clarity" strategy="afterInteractive">
           {`(function(c,l,a,r,i,t,y){

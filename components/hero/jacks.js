@@ -256,10 +256,14 @@ export function initJacks({ THREE, RoomEnvironment, mergeGeometries, stage, phon
   // scroll progress through the hero (0 → 1): the camera orbits and dollies in
   let scrollP = 0;
   const brand = mats.burgundy.color, bc = new THREE.Color(C.burgundy), fc = new THREE.Color(C.coral);
-  let last = performance.now(), raf;
+  let last = performance.now(), raf, held = true;
+  const loading = () => held && (held = !!document.querySelector("body > .ld:not(.is-released)"));
   const loop = (now) => {
     raf = requestAnimationFrame(loop);
     if (!visible) { last = now; return; }
+    // while the loader still covers the page, keep rendering (shaders warm up) but hold the
+    // physics, so the fly-in starts as the hero is revealed
+    if (loading()) { last = now; renderer.render(scene, cam); return; }
     const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
     last = now;
     cur.v.subVectors(cur.p, cur.prev).multiplyScalar(1 / Math.max(dt, 0.001));

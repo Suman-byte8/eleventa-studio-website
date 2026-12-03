@@ -19,10 +19,17 @@ export default function Navbar({ tone = "dark" }) {
   const [active, setActive] = useState("#top");
   const onHome = usePathname() === "/";
 
-  // Entrance: mount after 100ms
+  // Entrance: 100ms after the page is revealed (after the loader's wipe, if it's still up)
   useEffect(() => {
-    const t = setTimeout(() => setMounted(true), 100);
-    return () => clearTimeout(t);
+    let t = 0;
+    const enter = () => { t = setTimeout(() => setMounted(true), 100); };
+    if (document.querySelector("body > .ld:not(.is-released)")) {
+      window.addEventListener("es:loaded", enter, { once: true });
+    } else enter();
+    return () => {
+      window.removeEventListener("es:loaded", enter);
+      clearTimeout(t);
+    };
   }, []);
 
   // Background after scrolling past 40px

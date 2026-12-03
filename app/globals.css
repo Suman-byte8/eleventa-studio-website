@@ -40,3 +40,105 @@ body {
 .font-instrument {
   font-family: 'Instrument Serif', serif;
 }
+
+/* ---------- loader (components/Loader.jsx) ---------- */
+/* while the loader holds the page: no scrolling, and every other animation waits so the
+   hero's entrance plays as it's revealed (the loader is the first child of <body>) */
+html:has(body > .ld:not(.is-released)) {
+  overflow: hidden;
+}
+body:has(> .ld:not(.is-released)) > :not(.ld),
+body:has(> .ld:not(.is-released)) > :not(.ld) * {
+  animation-play-state: paused !important;
+}
+
+.ld {
+  --p: 0;
+  --ld-ease: cubic-bezier(.16, 1, .3, 1);
+  --ld-wipe: cubic-bezier(.76, 0, .24, 1);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  color: var(--color-cream);
+  font-family: "General Sans", "Helvetica Neue", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  /* if the script never runs, don't trap the page */
+  animation: ld-failsafe .4s ease 12s forwards;
+}
+.ld-trail,
+.ld-panel {
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+}
+.ld-trail { background: var(--color-burgundy); }
+.ld-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(18px, 3vw, 32px) clamp(16px, 5vw, 72px) clamp(16px, 3vw, 36px);
+  background: var(--color-ink);
+}
+
+.ld-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; animation: ld-in .9s var(--ld-ease) .15s both; }
+.ld-brand { font-size: clamp(20px, 2vw, 24px); font-weight: 600; letter-spacing: -.02em; }
+.ld-mono,
+.ld-steps { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; font-size: 11.5px; font-weight: 500; letter-spacing: .04em; text-transform: uppercase; }
+.ld-mono { opacity: .62; text-align: right; }
+
+/* the progress line, with a coral diamond riding its head */
+.ld-mid { position: relative; height: 1px; background: rgba(255, 252, 239, .14); animation: ld-line 1s var(--ld-ease) .1s both; transform-origin: 0 50%; }
+.ld-fill { position: absolute; inset: 0; background: var(--color-cream); transform: scaleX(var(--p)); transform-origin: 0 50%; }
+.ld-head { position: absolute; top: 0; left: calc(var(--p) * 100%); width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 2px; background: var(--color-coral); transform: rotate(45deg); transition: opacity .3s; }
+
+.ld-bottom { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; }
+/* the counter: each digit is a column of 0–9 behind a one-digit window (odometer) */
+.ld-count { display: flex; align-items: flex-start; height: 1em; overflow: hidden; margin-bottom: -.12em; font-weight: 500; font-size: clamp(110px, 22vw, 340px); line-height: 1; letter-spacing: -.06em; font-variant-numeric: tabular-nums; }
+.ld-win { display: block; width: .6em; height: 1em; overflow: hidden; text-align: center; }
+.ld-col { display: block; transition: transform .42s var(--ld-ease); }
+.ld-col > span { display: block; height: 1em; line-height: 1em; }
+.ld-win:nth-child(1) .ld-col { color: rgba(255, 252, 239, .35); transition: transform .42s var(--ld-ease), color .4s; } /* the leading digit sits back until it's 1 */
+.ld.is-full .ld-win:nth-child(1) .ld-col { color: var(--color-cream); }
+.ld-pct { margin: .14em 0 0 .08em; font-family: "JetBrains Mono", ui-monospace, monospace; font-size: clamp(14px, 1.4vw, 20px); letter-spacing: 0; opacity: .62; }
+.ld-count .ld-win { animation: ld-rise 1.1s var(--ld-ease) calc(.1s + var(--i) * .07s) both; }
+
+.ld-steps { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; margin: 0 0 clamp(6px, 1vw, 14px); padding: 0; list-style: none; animation: ld-in .9s var(--ld-ease) .3s both; }
+.ld-steps li { display: flex; align-items: center; gap: 10px; opacity: .38; transition: opacity .4s; }
+.ld-steps li i { width: 7px; height: 7px; border-radius: 2px; box-shadow: inset 0 0 0 1px currentColor; transition: background-color .3s, box-shadow .3s, transform .5s var(--ld-ease); }
+.ld-steps li.ok { opacity: 1; }
+.ld-steps li.ok i { background: var(--color-coral); box-shadow: none; transform: rotate(45deg); }
+
+/* exit, part 1: digits leave upward, the line collapses into its right end, the rest fades */
+.ld.is-done .ld-win { translate: 0 -105%; transition: translate .6s var(--ld-wipe) calc(var(--i, 0) * 60ms); }
+.ld.is-done .ld-fill { transform-origin: 100% 50%; transform: scaleX(0); transition: transform .6s var(--ld-wipe); }
+.ld.is-done .ld-head { opacity: 0; }
+.ld.is-done .ld-top,
+.ld.is-done .ld-steps,
+.ld.is-done .ld-pct,
+.ld.is-done .ld-mid { opacity: 0; translate: 0 -10px; transition: opacity .45s, translate .6s var(--ld-ease); }
+
+/* exit, part 2: the slanted wipe, the burgundy trail a beat behind the ink panel */
+.ld.is-out { pointer-events: none; }
+.ld.is-out .ld-panel { animation: ld-wipe 1s var(--ld-wipe) forwards; }
+.ld.is-out .ld-trail { animation: ld-wipe 1s var(--ld-wipe) .14s forwards; }
+
+@keyframes ld-wipe {
+  0% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); }
+  50% { clip-path: polygon(0 0, 100% 0, 100% 34%, 0 66%); }
+  100% { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); }
+}
+@keyframes ld-in { from { opacity: 0; translate: 0 12px; } }
+@keyframes ld-rise { from { transform: translateY(70%); opacity: 0; } }
+@keyframes ld-line { from { transform: scaleX(0); } }
+@keyframes ld-failsafe { to { opacity: 0; visibility: hidden; } }
+
+@media (max-width: 760px) {
+  .ld-mono { display: none; }
+  .ld-bottom { flex-direction: column-reverse; align-items: flex-start; gap: 18px; }
+  .ld-steps { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld * { animation-duration: .01s !important; animation-delay: 0s !important; transition-duration: .01s !important; }
+  .ld.is-out { animation: ld-failsafe .4s ease forwards !important; }
+  .ld.is-out .ld-panel, .ld.is-out .ld-trail { animation: none !important; }
+}
