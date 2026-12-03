@@ -355,6 +355,30 @@ html.lenis body { height: auto; }
 .cf-status:empty { margin-top: 0; }
 .cf-status.err { font-weight: 500; }
 
+/* ---------- glow word: "ELEVENTA" in glass letters lit by the cursor (lib/glowword.js) ---------- */
+.glow { position: relative; z-index: 1; background: var(--ink); color: var(--cream); padding: clamp(80px, 14vh, 160px) 0 clamp(56px, 9vh, 110px); overflow: hidden; container-type: inline-size; }
+.glow-stage { position: relative; height: calc(12.4cqw + 72px); }
+.glow-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1s var(--ease); }
+.glow-stage.is-live .glow-canvas { opacity: 1; }
+/* the CSS word: what shows before the field is built, and without WebGL2 */
+.glow-word { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; font-weight: 400; font-size: 17.6cqw; line-height: 1; letter-spacing: -.01em; white-space: nowrap; color: rgba(255, 252, 239, .03); -webkit-text-stroke: 1px rgba(255, 252, 239, .14); user-select: none; transition: opacity .8s var(--ease); }
+.glow-stage.is-live .glow-word { opacity: 0; }
+.glow-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(16px, 2.4vw, 32px); align-items: center; margin: clamp(20px, 3vw, 40px) var(--g) 0; padding-top: clamp(20px, 2.4vw, 32px); border-top: 1px solid rgba(255, 252, 239, .16); }
+.glow-tag { grid-column: 1 / span 5; font-weight: 400; font-size: clamp(34px, 4.4vw, 64px); line-height: 1; letter-spacing: -.03em; text-transform: uppercase; }
+.glow-mid { grid-column: 6 / span 4; display: flex; align-items: center; gap: 14px; font-size: clamp(17px, 1.5vw, 22px); letter-spacing: -.01em; }
+.glow-mid svg { flex: none; width: 30px; height: 30px; color: var(--coral); }
+.glow-hint { grid-column: 10 / -1; justify-self: end; text-align: right; opacity: .6; }
+.glow-hint-touch { display: none; }
+@media (pointer: coarse) {
+  .glow-hint-fine { display: none; }
+  .glow-hint-touch { display: inline; }
+}
+@media (max-width: 900px) {
+  .glow-tag, .glow-mid, .glow-hint { grid-column: 1 / -1; justify-self: start; text-align: left; }
+  .glow-mid { margin-top: 16px; }
+  .glow-hint { margin-top: 18px; }
+}
+
 /* ---------- player ---------- */
 #player { position: fixed; inset: 0; z-index: 80; background: rgba(17, 17, 17, .96); display: grid; place-items: center; opacity: 0; visibility: hidden; transition: opacity .4s, visibility 0s .4s; }
 #player.on { opacity: 1; visibility: visible; transition: opacity .4s, visibility 0s; }

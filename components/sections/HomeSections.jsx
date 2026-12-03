@@ -7,6 +7,7 @@ import Services from "./Services";
 import Reel from "./Reel";
 import Work from "./Work";
 import Approach from "./Approach";
+import GlowWord from "./GlowWord";
 import Finale from "./Finale";
 import Footer from "./Footer";
 import { canGL, disposer, isPhone, readView, reducedMotion } from "./lib/util";
@@ -158,6 +159,7 @@ export default function HomeSections() {
         </div>
         {SHOW_WORK && <Work />}
         <Approach />
+        <GlowWord />
         <Finale />
         <Footer />
       </main>
