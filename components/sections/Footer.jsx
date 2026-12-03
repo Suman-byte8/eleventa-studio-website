@@ -3,7 +3,9 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import Buddy from "./Buddy";
 import ContactForm from "./ContactForm";
+import { SERVICES } from "./Services";
 import { BOOK_HREF, EMAIL, EXT, NAV, PHONE_DISPLAY, PHONE_TEL, PRIVACY_HREF, SOCIAL, homeHref, whatsappLink } from "./lib/site";
 
 const BOOK = "Book a Call";
@@ -27,16 +29,60 @@ function useMagnet(ref) {
   }, [ref]);
 }
 
+/* A label that rolls up to a coral copy of itself on hover (see .fl in sections.css). */
+const Roll = ({ children }) => (
+  <span className="fl"><span data-t={children}>{children}</span></span>
+);
+
+/* A footer link whose label rolls up on hover. Home-page sections are plain anchors on "/"
+   (the page's own smooth scroll picks them up) and lead back to "/#section" elsewhere;
+   Contact is this footer, so it's always local. */
+function FLink({ href, onHome, children }) {
+  const inner = <Roll>{children}</Roll>;
+  return onHome || href === "#contact" ? (
+    <a className="flink" href={href}>{inner}</a>
+  ) : (
+    <Link className="flink" href={homeHref(href, onHome)}>{inner}</Link>
+  );
+}
+
+/* Reveals inside the footer (it's shared by every page, so it can't rely on the page's own
+   observer) and the studio's local time. */
+function useFooterLife(ref, clockRef) {
+  useEffect(() => {
+    const root = ref.current;
+    const io = new IntersectionObserver(
+      (es) => es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add("in");
+        io.unobserve(e.target);
+      }),
+      { rootMargin: "0px 0px -10% 0px" }
+    );
+    root.querySelectorAll("[data-reveal]").forEach((el) => io.observe(el));
+
+    const fmt = new Intl.DateTimeFormat("en-IN", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" });
+    const tick = () => { if (clockRef.current) clockRef.current.textContent = fmt.format(new Date()); };
+    tick();
+    const t = setInterval(tick, 15000);
+    return () => { io.disconnect(); clearInterval(t); };
+  }, [ref, clockRef]);
+}
+
 /* The contact section that closes the page: the big "Book a Call", the booking form with
-   direct contact cards, nav links and contact details (CLAUDE.md §8). */
+   direct contact cards, then the footer proper: links, the mascot, the wordmark and the base
+   line (contact details exactly as in CLAUDE.md §8). */
 export default function Footer() {
+  const rootRef = useRef(null);
   const cardsRef = useRef(null);
+  const clockRef = useRef(null);
   useMagnet(cardsRef);
+  useFooterLife(rootRef, clockRef);
   const wa = whatsappLink();
   const onHome = usePathname() === "/";
 
   return (
-    <footer className="foot" id="contact" data-dark>
+    <footer className="foot" id="contact" data-dark ref={rootRef}>
       <div className="fpanel">
         <div className="ask mono"><i />Ready to elevate what you create?</div>
 
@@ -85,41 +131,66 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="fgrid">
-          <div>
-            <h4>Studio</h4>
-            <p>Eleventa Studio<br />Serving businesses<br />all over India</p>
+        <div className="fend">
+          <div className="fend-lead" data-reveal>
+            <p className="fend-say">
+              One studio for branding, content, PR and tech.
+            </p>
+            <p className="fend-meta mono">
+              <i aria-hidden="true" />
+              India <span aria-hidden="true">·</span> <span ref={clockRef}>--:--</span> IST
+            </p>
+            <a className="fend-wa" href={wa} {...EXT}>
+              <span>WhatsApp us</span>
+              <span className="fend-wa-go" aria-hidden="true">↗</span>
+            </a>
           </div>
-          <div>
-            <h4>Explore</h4>
-            {/* this contact section is on every page; the others live on the home page */}
-            {NAV.map((n) =>
-              onHome || n.href === "#contact" ? (
-                <a key={n.href} href={n.href}>{n.label}</a>
-              ) : (
-                <Link key={n.href} href={homeHref(n.href, onHome)}>{n.label}</Link>
-              )
-            )}
-            <Link href={PRIVACY_HREF}>Privacy Policy</Link>
-          </div>
-          <div>
-            <h4>Say hi</h4>
-            <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-            <a href={PHONE_TEL}>{PHONE_DISPLAY}</a>
-          </div>
-          <div>
-            <h4>Follow</h4>
-            {SOCIAL.map((s) => (
-              <a key={s.label} href={s.href} {...EXT}>{s.label}</a>
+
+          <nav className="fcols" aria-label="Footer" data-reveal>
+            <div>
+              <h4>Explore</h4>
+              {/* this contact section is on every page; the others live on the home page */}
+              {NAV.map((n) => <FLink key={n.href} href={n.href} onHome={onHome}>{n.label}</FLink>)}
+            </div>
+            <div>
+              <h4>Services</h4>
+              {SERVICES.map((s) => <FLink key={s.name} href="#services" onHome={onHome}>{s.name}</FLink>)}
+            </div>
+            <div>
+              <h4>Say hi</h4>
+              <a className="flink" href={`mailto:${EMAIL}`}><Roll>Email</Roll></a>
+              <a className="flink" href={PHONE_TEL}><Roll>{PHONE_DISPLAY}</Roll></a>
+              <a className="flink" href={wa} {...EXT}><Roll>WhatsApp</Roll></a>
+            </div>
+            <div>
+              <h4>Follow</h4>
+              {SOCIAL.map((s) => (
+                <a key={s.label} className="flink" href={s.href} {...EXT}>
+                  <Roll>{s.label}</Roll>
+                  <em aria-hidden="true">↗</em>
+                </a>
+              ))}
+            </div>
+          </nav>
+        </div>
+
+        {/* the wordmark, with the mascot standing on the line above it */}
+        <div className="fmark">
+          <Buddy />
+          <p className="fword" data-reveal aria-hidden="true">
+            {[..."eleventastudio"].map((c, i) => (
+              <span key={i} style={{ "--i": i }}><span>{c}</span></span>
             ))}
-          </div>
+          </p>
         </div>
 
         <div className="fbase mono">
           <span>© <span data-year>2026</span> Eleventa Studio</span>
           <Link href={PRIVACY_HREF}>Privacy Policy</Link>
-          <span>Let Us Elevate What You Create</span>
-          <a href="#top">Back to top ↑</a>
+          <span className="fbase-tag">Let Us Elevate What You Create</span>
+          <a href="#top" className="fbase-top">
+            Back to top <span aria-hidden="true">↑</span>
+          </a>
         </div>
       </div>
     </footer>
