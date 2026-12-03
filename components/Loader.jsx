@@ -148,7 +148,8 @@ export default function Loader() {
             {[0, 1, 2].map((i) => (
               <span className="ld-win" key={i} style={{ "--i": i }}>
                 <span className="ld-col">
-                  {DIGITS.map((d) => <span key={d}>{d}</span>)}
+                  {/* 0–9 twice, so digits repeat: key by position (the list never changes) */}
+                  {DIGITS.map((d, k) => <span key={k}>{d}</span>)}
                 </span>
               </span>
             ))}
