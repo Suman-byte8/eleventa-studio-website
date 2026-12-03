@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Lenis from "lenis";
+import { createLenis, destroyLenis } from "./lib/smooth";
 import About from "./About";
 import Services from "./Services";
 import Reel from "./Reel";
@@ -10,7 +10,7 @@ import Approach from "./Approach";
 import GlowWord from "./GlowWord";
 import Finale from "./Finale";
 import Footer from "./Footer";
-import { canGL, disposer, isPhone, readView, reducedMotion } from "./lib/util";
+import { canGL, disposer, isPhone, readView } from "./lib/util";
 import { makeGeo } from "./lib/toykit";
 import { initWork, SHOW_WORK } from "./lib/work";
 import { initChrome } from "./lib/chrome";
@@ -31,17 +31,9 @@ export default function HomeSections() {
     readView();
     d.on(window, "resize", readView); // registered first, so every system sees fresh sizes
 
-    let lenis = null;
-    if (!reducedMotion()) {
-      try {
-        lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 1 });
-        window.__lenis = lenis;
-        d.add(() => {
-          lenis.destroy();
-          if (window.__lenis === lenis) window.__lenis = null;
-        });
-      } catch {}
-    }
+    // smooth scroll (shared feel, see lib/smooth.js); off for reduced motion
+    const lenis = createLenis();
+    d.add(() => destroyLenis(lenis));
     const getLenis = () => lenis;
 
     const work = SHOW_WORK ? initWork({ root }) : null;

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Lenis from "lenis";
+import { createLenis, destroyLenis } from "@/components/sections/lib/smooth";
 import Footer from "@/components/sections/Footer";
 import { scrollToHash } from "@/components/sections/lib/site";
 import { GLANCE, SECTIONS, UPDATED } from "./policy";
@@ -16,16 +16,11 @@ export default function PrivacyPage() {
 
   useEffect(() => {
     const root = rootRef.current;
-    const reduced = matchMedia("(prefers-reduced-motion:reduce)").matches;
     const offs = [];
 
     // smooth scroll (same feel as the home page)
-    let lenis = null;
-    if (!reduced) {
-      lenis = new Lenis({ lerp: 0.1 });
-      window.__lenis = lenis;
-      offs.push(() => { lenis.destroy(); if (window.__lenis === lenis) window.__lenis = null; });
-    }
+    const lenis = createLenis();
+    offs.push(() => destroyLenis(lenis));
 
     // reveal on scroll
     const io = new IntersectionObserver(
