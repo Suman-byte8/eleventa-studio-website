@@ -41,12 +41,12 @@ export default function Footer() {
         <div className="ask mono"><i />Ready to elevate what you create?</div>
 
         {/* scrolls down to the form; each letter carries its own copy (::after) so hover rolls it up */}
-        <a href={BOOK_HREF} className="lets" id="lets" aria-label="Book a Call: jump to the form">
+        <a href={BOOK_HREF} className="lets" id="lets" data-reveal aria-label="Book a Call: jump to the form">
           {[...BOOK].map((c, i) =>
             c === " " ? (
               <span key={i} className="ch sp" />
             ) : (
-              <span key={i} className="ch" aria-hidden="true">
+              <span key={i} className="ch" aria-hidden="true" style={{ "--i": i }}>
                 <span data-c={c} style={{ transitionDelay: `${i * 18}ms` }}>{c}</span>
               </span>
             )
@@ -58,7 +58,7 @@ export default function Footer() {
             <h2>Tell us what you&apos;re building.</h2>
             <p>A few details and we&apos;ll set up a call. Prefer to skip the form? Reach us directly.</p>
           </div>
-          <div className="book-grid">
+          <div className="book-grid" data-reveal>
             <div className="book-form">
               <ContactForm />
             </div>

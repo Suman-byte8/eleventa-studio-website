@@ -2,14 +2,14 @@ export default function Approach() {
   return (
     <section className="stmt2" id="approach">
       <h2 className="big rv">
-        <span className="ln"><span>Made with intent,</span></span>
-        <span className="ln"><span>built to work,</span></span>
-        <span className="ln"><span>designed to last.</span></span>
+        <span className="ln" data-drift="40"><span>Made with intent,</span></span>
+        <span className="ln" data-drift="-34"><span>built to work,</span></span>
+        <span className="ln" data-drift="24"><span>designed to last.</span></span>
       </h2>
       <div className="cols">
         <div>
-          <div className="minicard fade">
-            <div className="ph t-coral" role="img" aria-label="Strategy, design, content and code at one table">
+          <div className="minicard fade" data-move="44">
+            <div className="ph t-coral" data-zoom="0.09" role="img" aria-label="Strategy, design, content and code at one table">
               <span className="mono">How we work</span>
               <span className="mk">One table.<br />No hand-offs.</span>
             </div>

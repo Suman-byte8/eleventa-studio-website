@@ -14,6 +14,7 @@ import { makeGeo } from "./lib/toykit";
 import { initWork, SHOW_WORK } from "./lib/work";
 import { initChrome } from "./lib/chrome";
 import { initReel } from "./lib/reel";
+import { initMotion } from "./lib/motion";
 
 /* Everything below the hero. The page's own UI (reveals, work toggle, reel, gauge)
    is wired first; three.js is imported dynamically afterwards, so a failed download only
@@ -45,9 +46,11 @@ export default function HomeSections() {
     const work = SHOW_WORK ? initWork({ root }) : null;
     const chrome = initChrome({ root, getLenis });
     const reel = initReel({ root, getLenis });
+    const motion = initMotion({ root });
     if (work) d.add(work.dispose);
     d.add(chrome.dispose);
     d.add(reel.dispose);
+    d.add(motion.dispose);
 
     let rib = null, fin = null;
     let raf = requestAnimationFrame(function frame(now) {
@@ -58,6 +61,7 @@ export default function HomeSections() {
       if (fin) fin.tick(sy, now);
       if (work) work.tick();
       chrome.tick(sy);
+      motion.tick(sy);
       raf = requestAnimationFrame(frame);
     });
     d.add(() => cancelAnimationFrame(raf));
@@ -141,6 +145,17 @@ export default function HomeSections() {
         <About />
         <Services />
         <Reel />
+        <div className="band" aria-hidden="true">
+          <div className="band-track" id="band-track">
+            {[0, 1].map((r) => (
+              <div className="band-run" key={r} data-band-run>
+                {["Branding", "Content", "PR", "Tech"].map((w) => (
+                  <span className="band-w" key={w}>{w}<i /></span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
         {SHOW_WORK && <Work />}
         <Approach />
         <Finale />

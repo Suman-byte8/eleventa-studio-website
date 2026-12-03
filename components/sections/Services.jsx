@@ -12,7 +12,7 @@ export default function Services() {
     <section className="svc" id="services">
       <div className="whead">
         <h2 className="rv">
-          <span className="ln"><span>What we do<sup>(05)</sup></span></span>
+          <span className="ln" data-drift="26"><span>What we do<sup>(05)</sup></span></span>
         </h2>
         <div className="r">
           <p className="blurb mono fade">Five services, one team. Pick one or bring us the whole brief.</p>
@@ -20,7 +20,7 @@ export default function Services() {
       </div>
       <div className="slist">
         {SERVICES.map((s, i) => (
-          <a key={s.name} className="srow" href="#book" aria-label={`${s.name}: book a call`}>
+          <a key={s.name} className="srow" href="#book" aria-label={`${s.name}: book a call`} data-reveal style={{ "--i": i }}>
             <span className="mono">{String(i + 1).padStart(2, "0")}</span>
             <b>{s.name}</b>
             <p>{s.text}</p>

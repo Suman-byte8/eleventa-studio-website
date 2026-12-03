@@ -53,6 +53,13 @@ html.lenis body { height: auto; }
 .fade { opacity: 0; transform: translateY(24px); transition: opacity 1s var(--ease), transform 1.1s var(--ease); }
 .in .fade, .fade.in { opacity: 1; transform: none; }
 
+/* ---------- scroll choreography (values written by lib/motion.js) ---------- */
+[data-drift] { translate: calc(var(--dx, 0) * 1px) 0; }
+[data-move] { translate: 0 calc(var(--py, 0) * 1px); }
+/* service rows lift in one after another */
+.srow[data-reveal] { opacity: 0; translate: 0 32px; transition: color .3s, opacity .8s var(--ease) calc(var(--i, 0) * 90ms), translate 1s var(--ease) calc(var(--i, 0) * 90ms); }
+.srow[data-reveal].in { opacity: 1; translate: none; }
+
 /* ---------- placeholder tiles (stand in for real project imagery) ---------- */
 .ph { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 22px 24px; }
 .ph .mk { font-weight: 500; font-size: clamp(44px, 6vw, 96px); letter-spacing: -.05em; line-height: .9; }
@@ -118,6 +125,13 @@ html.lenis body { height: auto; }
 .reel .tmark::before, .reel .tmark::after { content: ""; position: absolute; background: var(--ink); }
 .reel .tmark::before { left: 5px; top: 0; width: 1px; height: 11px; }
 .reel .tmark::after { left: 0; top: 5px; width: 11px; height: 1px; }
+
+/* ---------- marquee band (the page drives it) ---------- */
+.band { position: relative; overflow: hidden; background: var(--ink); color: var(--cream); padding: clamp(20px, 2.6vw, 34px) 0; }
+.band-track { display: flex; width: max-content; will-change: transform; }
+.band-run { display: flex; flex: none; }
+.band-w { display: flex; align-items: center; gap: clamp(18px, 2.6vw, 44px); padding-right: clamp(18px, 2.6vw, 44px); font-size: clamp(40px, 5.6vw, 88px); letter-spacing: -.045em; line-height: 1; white-space: nowrap; }
+.band-w i { flex: none; width: 10px; height: 10px; border-radius: 2px; background: var(--coral); transform: rotate(45deg); }
 
 /* ---------- work ---------- */
 .work { position: relative; padding: 18vh var(--g) 14vh; }
@@ -196,6 +210,8 @@ html.lenis body { height: auto; }
 .lets .ch > span::after { content: attr(data-c); display: block; color: var(--coral); }
 .lets:hover .ch > span { transform: translateY(-50%); }
 .lets .ch.sp { width: .24em; }
+.lets[data-reveal] .ch > span { translate: 0 105%; transition: transform .7s var(--ease), translate 1.1s var(--ease); }
+.lets[data-reveal].in .ch > span { translate: none; }
 .fgrid { display: grid; grid-template-columns: 1.2fr .8fr 1.2fr 1fr; gap: 30px; margin-top: 110px; padding-top: 28px; border-top: 1px solid rgba(255, 252, 239, .25); }
 .fgrid h4 { font-family: var(--mono); font-weight: 500; font-size: 11.5px; letter-spacing: .02em; text-transform: uppercase; margin-bottom: 14px; opacity: .75; }
 .fgrid p, .fgrid a { display: block; font-size: 17px; line-height: 1.45; letter-spacing: -.01em; }
@@ -210,6 +226,9 @@ html.lenis body { height: auto; }
 .book-intro p { max-width: 320px; font-size: 16px; line-height: 1.5; opacity: .82; }
 .book-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(16px, 2.4vw, 32px); align-items: start; }
 .book-form { background: var(--white); color: var(--ink); border-radius: var(--r); padding: clamp(22px, 3vw, 40px); box-shadow: 0 40px 80px -50px rgba(17, 17, 17, .6); }
+.book-grid[data-reveal] > * { opacity: 0; translate: 0 44px; transition: opacity .9s var(--ease), translate 1.1s var(--ease); }
+.book-grid[data-reveal].in > * { opacity: 1; translate: none; }
+.book-grid[data-reveal].in > *:nth-child(2) { transition-delay: .12s; }
 .cform { display: flex; flex-direction: column; gap: 22px; }
 .cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .field { display: flex; flex-direction: column; gap: 8px; }
@@ -303,4 +322,8 @@ html.lenis body { height: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .ln > span, .fade { transition: none !important; transform: none !important; opacity: 1 !important; }
+  [data-drift], [data-move] { translate: none !important; }
+  .srow[data-reveal], .book-grid[data-reveal] > * { transition: none !important; opacity: 1 !important; translate: none !important; }
+  .lets[data-reveal] .ch > span { transition: none !important; translate: none !important; }
+  .band-track { transform: none !important; }
 }

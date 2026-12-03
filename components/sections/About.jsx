@@ -2,8 +2,8 @@ export default function About() {
   return (
     <section className="stmt" id="about">
       <h2 className="big rv">
-        <span className="ln"><span>One studio,</span></span>
-        <span className="ln"><span>every brief.</span></span>
+        <span className="ln" data-drift="34"><span>One studio,</span></span>
+        <span className="ln" data-drift="-46"><span>every brief.</span></span>
       </h2>
       <div className="cols">
         <div className="stmt-spacer" />
