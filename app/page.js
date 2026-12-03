@@ -6,7 +6,7 @@ import "@/components/sections/sections.css";
 export default function Home() {
   return (
     <div className="bg-ink">
-      <Navbar />
+      <Navbar tone="light" />
       <Hero />
       <HomeSections />
     </div>

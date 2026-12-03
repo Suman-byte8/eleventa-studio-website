@@ -10,7 +10,9 @@ import { BOOK_HREF, NAV, homeHref, scrollToHash } from "@/components/sections/li
 // single page: every entry scrolls to its section (Work only once there is client work to show)
 const LINKS = SHOW_WORK ? [...NAV.slice(0, 3), { label: "Work", href: "#work" }, ...NAV.slice(3)] : NAV;
 
-export default function Navbar() {
+/* tone="light": the page under the bar is light at the top (the home hero), so the bar starts
+   with ink text and switches to the usual white-on-ink once scrolled or when the menu is open. */
+export default function Navbar({ tone = "dark" }) {
   const [mounted, setMounted] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
@@ -66,6 +68,9 @@ export default function Navbar() {
     return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
   }, [onHome]);
 
+  const inkText = tone === "light" && !scrolled && !open;
+  const fg = inkText ? "text-ink" : "text-white";
+
   const toggle = () => setOpen((v) => !v);
 
   // close the menu (which also resumes smooth scroll) and glide to the section when it's on
@@ -99,7 +104,7 @@ export default function Navbar() {
             href={homeHref("#top", onHome)}
             onClick={(e) => go(e, "#top")}
             aria-label={onHome ? "Eleventa Studio, back to top" : "Eleventa Studio home"}
-            className={`text-white text-xl md:text-2xl font-semibold tracking-tight z-50 ${enter} delay-0`}
+            className={`${fg} transition-colors duration-500 text-xl md:text-2xl font-semibold tracking-tight z-50 ${enter} delay-0`}
           >
             eleventastudio
           </Link>
@@ -111,7 +116,9 @@ export default function Navbar() {
               onClick={toggle}
               aria-expanded={open}
               aria-controls="site-menu"
-              className="flex px-5 py-2 rounded-full border border-white/20 text-white/90 text-sm hover:bg-white/10 transition-colors items-center gap-2"
+              className={`flex px-5 py-2 rounded-full border text-sm transition-colors items-center gap-2 min-h-[44px] ${
+                inkText ? "border-ink/20 text-ink hover:bg-ink/5" : "border-white/20 text-white/90 hover:bg-white/10"
+              }`}
             >
               {open ? "Close" : "Navigate"}
             </button>
@@ -126,7 +133,7 @@ export default function Navbar() {
             >
               Book a Call
             </Link>
-            <Flower2 className="w-7 h-7 text-white/90" aria-hidden="true" />
+            <Flower2 className={`w-7 h-7 transition-colors duration-500 ${inkText ? "text-ink" : "text-white/90"}`} aria-hidden="true" />
           </div>
 
           {/* Right — mobile hamburger */}
@@ -137,15 +144,15 @@ export default function Navbar() {
               aria-label="Toggle menu"
               aria-expanded={open}
               aria-controls="site-menu"
-              className="w-8 h-8 flex flex-col items-center justify-center gap-1.5"
+              className="w-11 h-11 -mr-1.5 flex flex-col items-center justify-center gap-1.5"
             >
               <span
-                className={`block w-6 h-[2px] bg-white transition-transform duration-500 ease-overlay ${
+                className={`block w-6 h-[2px] ${inkText ? "bg-ink" : "bg-white"} transition-[transform,background-color] duration-500 ease-overlay ${
                   open ? "rotate-45 translate-y-[4px]" : ""
                 }`}
               />
               <span
-                className={`block w-6 h-[2px] bg-white transition-transform duration-500 ease-overlay ${
+                className={`block w-6 h-[2px] ${inkText ? "bg-ink" : "bg-white"} transition-[transform,background-color] duration-500 ease-overlay ${
                   open ? "-rotate-45 -translate-y-[4px]" : ""
                 }`}
               />
